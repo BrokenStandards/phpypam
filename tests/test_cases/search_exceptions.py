@@ -7,7 +7,15 @@ from phpypam.core.exceptions import PHPyPAMException, PHPyPAMEntityNotFoundExcep
 
 
 with open('tests/vars/server.yml') as conn:
-    connection_params = yaml.safe_load(conn)
+    server = yaml.safe_load(conn)
+
+connection_params = {
+    'url': server['url'],
+    'app_id': server['app_id'],
+    'username': server['username'],
+    'password': server['password'],
+    'ssl_verify': server['ssl_verify']
+}
 
 with open('tests/vars/search_exceptions.yml') as config:
     not_found_cases = yaml.safe_load(config)['not_found_cases']

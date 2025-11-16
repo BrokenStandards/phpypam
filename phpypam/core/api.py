@@ -38,7 +38,9 @@ class Api(object):
         :type username: str, optional
         :param password: The `password` to authenticate `username` against API., defaults to None
         :type password: str, optional
-        :param token: A `token` if you want to use token based authentication., defaults to None
+        :param token: A `token` for authentication. Can be used in two ways:
+            1. Static token: Provide only token and app_id (no username/password) for static token authentication.
+            2. Dynamic token: Provide a pre-obtained token to reuse an existing session., defaults to None
         :type token: str, optional
         :param encryption: Should request be encrypted. This is the needed encryption string., defaults to False
         :type encryption: bool, optional
@@ -66,8 +68,16 @@ class Api(object):
         if user_agent:
             self._api_headers['user-agent'] = user_agent
 
+        # Skip login if using static token authentication (token provided without username/password)
+        # or if encryption is enabled
         if not self._api_encryption:
-            self._login()
+            if self._api_token and not (self._api_username and self._api_password):
+                # Static token authentication - token is used directly in headers
+                pass
+            elif self._api_username and self._api_password:
+                # Username/password authentication - need to login to get token
+                self._login()
+            # If no credentials provided at all, delay login until first request
 
     def _query(self, path='user', headers=None, method=GET, data=None, params=None, auth=None, token=None):
         """Send queries to phpIPAM API in a generalistic manner.
@@ -94,7 +104,9 @@ class Api(object):
         :rtype: Union[bool, dict, list]
         """
         _api_path = path
-        _api_headers = headers or {}
+        _api_headers = self._api_headers.copy()
+        if headers:
+            _api_headers.update(headers)
         _method = method
         _data = data
         _params = params
@@ -111,7 +123,7 @@ class Api(object):
         resp = _method(
             _url,
             params=_params,
-            data=_data,
+            json=_data,
             headers=_api_headers,
             auth=_auth,
             verify=self._api_ssl_verify,

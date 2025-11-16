@@ -12,7 +12,14 @@ with open('tests/vars/server.yml') as c:
 
 def test_connection_success():
     """Test whether a connection to API can be done."""
-    pi = phpypam.api(**server)
+    connection_kwargs = {
+        'url': server['url'],
+        'app_id': server['app_id'],
+        'username': server['username'],
+        'password': server['password'],
+        'ssl_verify': server['ssl_verify']
+    }
+    pi = phpypam.api(**connection_kwargs)
 
     token = pi.get_token()
 
@@ -25,13 +32,23 @@ def test_connection_failure():
 
     Test if failure where reported correctly if there is faulty login data.
     """
-    connection_kwargs = server.copy()
-    connection_kwargs.update({'password': 'wrong_password'})
+    connection_kwargs = {
+        'url': server['url'],
+        'app_id': server['app_id'],
+        'username': server['username'],
+        'password': 'wrong_password',
+        'ssl_verify': server['ssl_verify']
+    }
 
     pytest.raises(PHPyPAMInvalidCredentials, phpypam.api, **connection_kwargs)
 
-    connection_kwargs = server.copy()
-    connection_kwargs.update({'username': 'wrong_username'})
+    connection_kwargs = {
+        'url': server['url'],
+        'app_id': server['app_id'],
+        'username': 'wrong_username',
+        'password': server['password'],
+        'ssl_verify': server['ssl_verify']
+    }
 
     pytest.raises(PHPyPAMInvalidCredentials, phpypam.api, **connection_kwargs)
 
@@ -41,8 +58,14 @@ def test_custom_user_agent():
 
     Test to connect to API with a custom user-agent header set.
     """
-    connection_kwargs = server.copy()
-    connection_kwargs.update({'user_agent': 'my_test_agent'})
+    connection_kwargs = {
+        'url': server['url'],
+        'app_id': server['app_id'],
+        'username': server['username'],
+        'password': server['password'],
+        'ssl_verify': server['ssl_verify'],
+        'user_agent': 'my_test_agent'
+    }
 
     pi = phpypam.api(**connection_kwargs)
 

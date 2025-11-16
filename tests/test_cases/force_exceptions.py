@@ -15,8 +15,13 @@ def test_invalid_syntax_exception():
 
     Test if PHPyPAMInvalidSyntax exception is fired corretly.
     """
-    connection_kwargs = server.copy()
-    connection_kwargs.update({'app_id': 'faulty data'})
+    connection_kwargs = {
+        'url': server['url'],
+        'app_id': 'faulty data',
+        'username': server['username'],
+        'password': server['password'],
+        'ssl_verify': server['ssl_verify']
+    }
 
     with pytest.raises(PHPyPAMInvalidSyntax, match='Invalid application id'):
         phpypam.api(**connection_kwargs)
@@ -27,12 +32,23 @@ def test_invalid_credentials_exception():
 
     Test if ...
     """
-    connection_kwargs = server.copy()
-    connection_kwargs.update({'username': 'faulty data'})
+    connection_kwargs = {
+        'url': server['url'],
+        'app_id': server['app_id'],
+        'username': 'faulty data',
+        'password': server['password'],
+        'ssl_verify': server['ssl_verify']
+    }
     with pytest.raises(PHPyPAMInvalidCredentials):
         phpypam.api(**connection_kwargs)
 
-    connection_kwargs.update({'username': server['username'], 'password': 'wrong_data'})
+    connection_kwargs = {
+        'url': server['url'],
+        'app_id': server['app_id'],
+        'username': server['username'],
+        'password': 'wrong_data',
+        'ssl_verify': server['ssl_verify']
+    }
     with pytest.raises(PHPyPAMInvalidCredentials):
         phpypam.api(**connection_kwargs)
 
@@ -64,6 +80,6 @@ def test_entity_not_found_execption(pi):
 
     print(entity)
     with pytest.raises(PHPyPAMEntityNotFoundException):
-        pi.get_entity(controller='subnets', controller_path=entity['id'] + '/addresses')
+        pi.get_entity(controller='subnets', controller_path=str(entity['id']) + '/addresses')
 
-    pi.delete_entity(controller='subnets', controller_path=entity['id'])
+    pi.delete_entity(controller='subnets', controller_path=str(entity['id']))

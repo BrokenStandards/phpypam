@@ -55,7 +55,10 @@ url | The URL to a phpIPAM instance. It includes the protocol (http or https). |
 app_id | The app_id which is used for the API operations. |
 username | The `username` which is used to connect to API. | None |
 password | The `password` to authenticate `username` against API. | None |
+token | A static API token for token-based authentication (instead of username/password). | None |
 ssl_verify | Should certificate of endpoint verified or not. Useful if you use a self signed certificate. | True |
+
+### Username/Password Authentication
 
 *Example* connect to api and request current token:
 
@@ -76,6 +79,23 @@ token = pi.get_token()
 First of all you create a dictionary with the connection data. This dictionary will unpacked for creating a `phpypam.api` object.
 
 If all went well you can use the `get_token` to get the currently valid token from API.
+
+### Static Token Authentication
+
+If you have a pre-generated static API token, you can use it directly without providing username and password:
+
+~~~python
+connection_params = dict(
+  url='https://ipam.example.com',
+  app_id='ansible',
+  token='your_static_api_token_here',
+  ssl_verify=True
+)
+
+pi = phpypam.api(**connection_params)
+~~~
+
+When using static token authentication, the token is passed as a header in all API requests. This is useful for service accounts or when you want to use phpIPAM's token-based authentication without managing username/password credentials.
 
 ## get available controllers
 

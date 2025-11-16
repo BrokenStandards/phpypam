@@ -37,10 +37,13 @@ if [[ $(mysqlshow -u root -prootpw -h 127.0.0.1 -P 3306 phpipam 2>/dev/null | wc
     info "Inserting API application"
     mysql -u phpipam -pphpipamadmin -h "${DB_HOST:-127.0.0.1}" phpipam --execute="INSERT INTO api (app_id, app_code, app_permissions, app_security, app_lock_wait) VALUES ('ansible','aAbBcCdDeEfF00112233445566778899',2,'ssl_token',0);" && ((init_result++))
 
+    info "Inserting static token API application"
+    mysql -u phpipam -pphpipamadmin -h "${DB_HOST:-127.0.0.1}" phpipam --execute="INSERT INTO api (app_id, app_code, app_permissions, app_security, app_lock_wait) VALUES ('static_app','zZyYxXwWvVuUtTsS9988776655443322',2,'ssl_code',0);" && ((init_result++))
+
     info "Disable forced password reset"
     mysql -u phpipam -pphpipamadmin -h "${DB_HOST:-127.0.0.1}" phpipam --execute="UPDATE users SET passChange = 'No' WHERE username = 'Admin';" && ((init_result++))
 
-    [ "$init_result" -eq 4 ] && result=successful || result=failed
+    [ "$init_result" -eq 5 ] && result=successful || result=failed
 
 else
 
